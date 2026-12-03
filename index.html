@@ -259,14 +259,14 @@ function fileRows(list,kind){return list.map((f,i)=>`<div class="file"><button o
 function renderFiles(){$('filesList').innerHTML=fileRows(attachments,'material')}function renderProof(){$('proofList').innerHTML=fileRows(proof,'screenshot')}
 function shiftFile(i,d){const j=i+d;if(j<0||j>=attachments.length||!attachments[i].file||!attachments[j].file)return;[attachments[i],attachments[j]]=[attachments[j],attachments[i]];renderFiles()}
 function recordDetails(row){
-  return Object.entries(row).filter(([key,value])=>key!=='post'&&key!=='previewOnly'&&value)
+  return Object.entries(row).filter(([key,value])=>value&&!['post','previewOnly','postid','dedupkey','logid'].includes(key))
     .map(([key,value])=>`<div><small>${esc(key)}</small>：${esc(value)}</div>`).join('');
 }
 function renderNoticeRecord(row){
   const service={calendar:'Google Calendar',email:'Email'}[row.servicetype]||row.servicetype||'通知';
   const event={sync:'日曆同步',create:'預約成功',update:'預約異動',cancel:'取消預約',submit:'提交貼文',publish:'確認發布',reminder:'交稿提醒',digest:'次日發布彙整'}[row.eventtype]||row.eventtype||'';
-  const status={success:'成功',failed:'失敗',sending:'處理中',uncertain:'待確認'}[row.status]||row.status||'';
-  const result=row.previewOnly===true?'驗收範例｜未寫入日曆':
+  const status={success:'成功',failed:'失敗',sending:'處理中',uncertain:'待確認',quota:'等待寄信額度'}[row.status]||row.status||'';
+  const result=row.previewOnly===true?(row.servicetype==='email'?'驗收範例｜未寄送郵件':'驗收範例｜未寫入日曆'):
     row.servicetype==='calendar'&&row.status==='success'?'已同步至 Google Calendar':
     [service,event,status].filter(Boolean).join('｜');
   const post=row.post;
