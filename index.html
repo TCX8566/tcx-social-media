@@ -333,6 +333,7 @@ function saveBooking(submitAfter=false){
   task(async()=>{
     const editing=!!current;
     const input={...fields(),postId:current?.id};
+    if(!editing&&submitAfter)input.submitAfter=true;
     if(editing&&['date','time','platform'].some((key,index)=>current[key]!==input[['publishDate','publishTime','platform'][index]])){
       const emergency=confirmEmergency(false);
       if(emergency===null)return;
